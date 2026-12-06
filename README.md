@@ -1,2 +1,0 @@
-LINUXESCUELA
-Mi comunidad escolar.
