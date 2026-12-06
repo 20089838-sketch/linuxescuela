@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESCUELA — Tu mundo escolar</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#050b07;
+  --panel:#0b1710;
+  --panel2:#10251a;
+  --text:#f1fff5;
+  --muted:#a8c4b0;
+  --accent:#19a653;
+  --accent2:#63f58b;
+  --line:#1d4a2d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 80% 0%,rgba(18,105,49,.28) 0,transparent 34%),
+    radial-gradient(circle at 10% 80%,rgba(12,65,32,.18) 0,transparent 32%),
+    var(--bg);
+  color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.10;z-index:-1;
+  background-image:linear-gradient(rgba(75,255,130,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(75,255,130,.10) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+body:after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(80,255,130,.018) 4px);
+  opacity:.45;
+}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{padding:24px 16px;background:#030805;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:21px;letter-spacing:.8px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:22px}
+.nav{display:grid;gap:8px}
+.nav button{border:0;color:var(--muted);background:transparent;padding:12px 14px;border-radius:12px;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.nav button.active,.nav button:hover{background:var(--panel2);color:white}
+.badge{background:var(--accent);color:#031208;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;display:none}
+.badge.show{display:inline-block}
+.side-note{margin-top:auto;color:var(--muted);font-size:12px;background:var(--panel);padding:14px;border-radius:14px;border:1px solid var(--line)}
+main{padding:30px;max-width:1250px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px;flex-wrap:wrap}
+.eyebrow{color:var(--accent2);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.5px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0}
+h2{margin:0 0 14px;font-size:22px}
+.muted{color:var(--muted)}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;color:var(--text);font-size:13px;display:inline-flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#64748b}
+.dot.online{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.dot.wait{background:#eab308;box-shadow:0 0 8px #eab308}
+
+.hero{
+  padding:30px;border-radius:24px;
+  background:linear-gradient(115deg,#0b3b20,#126332);
+  border:1px solid #267344;position:relative;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(80,255,130,.04),0 12px 32px rgba(0,0,0,.28);
+}
+.hero:after{content:"SYSTEM ONLINE // ESCUELA LIVE";position:absolute;right:18px;bottom:12px;color:rgba(205,255,218,.48);font:10px monospace;letter-spacing:2px}
+.hero p{max-width:550px;color:#e0e8ff}
+.hero .emoji{font-size:76px;filter:drop-shadow(0 10px 18px #10152c)}
+
+.btn{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(120deg,#087a35,var(--accent));color:#fff;font-weight:750;cursor:pointer;box-shadow:0 0 14px rgba(25,166,83,.18)}
+.btn:hover:not(:disabled){filter:brightness(1.12);box-shadow:0 0 20px rgba(80,255,130,.32);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.secondary{background:var(--panel2);border:1px solid #28613b;box-shadow:none}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:9px}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--line);padding:19px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.card:hover,.game:hover{border-color:#347d4b}
+.card .ico{font-size:26px}
+.card h3{margin:8px 0 4px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+
+.section{display:none}
+.section.active{display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.game{background:linear-gradient(135deg,#102d1b,#09170f);border:1px solid #245a36;border-radius:18px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.game strong{display:block;font-size:18px}
+.game button{margin-top:12px}
+
+/* Tareas */
+.taskrow{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.taskrow:last-child{border-bottom:0}
+.taskrow input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.taskrow.done span{text-decoration:line-through;color:var(--muted)}
+.taskrow .del-btn{margin-left:auto;background:transparent;border:1px solid #355842;color:#a8c4b0;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:12px}
+.taskrow .del-btn:hover{background:#3b1419;border-color:#ef4444;color:#fca5a5}
+
+/* Chat Online por Usuario */
+.chat-grid{display:grid;grid-template-columns:340px 1fr;gap:16px}
+.user-box{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#050d08;border:1px solid var(--accent);border-radius:12px;
+  padding:10px 14px;margin:10px 0;font-family:monospace;font-size:16px;font-weight:700;color:var(--accent2)
+}
+.chatbox{height:320px;overflow-y:auto;background:#050d08;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.bubble{background:#12291c;border:1px solid #1e4630;border-radius:14px;padding:9px 13px;max-width:82%;width:fit-content;word-break:break-word}
+.bubble.me{margin-left:auto;background:#0d4726;border-color:#267a48}
+.bubble.sys{margin:4px auto;background:transparent;border:1px dashed #28593c;color:var(--muted);font-size:12px;text-align:center}
+.bubble .meta{display:block;font-size:11px;color:var(--accent2);margin-bottom:2px;font-weight:700}
+.bubble.me .meta{color:#a7f3d0;text-align:right}
+.chatform{display:flex;gap:8px}
+.chatform input,.taskform input{min-width:0;flex:1;background:#050d08;border:1px solid var(--line);border-radius:11px;padding:12px;color:white;font:inherit}
+.taskform{display:flex;gap:8px;margin:15px 0}
+.notice{font-size:12px;color:var(--muted);margin-top:10px}
+.friend-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#07120b;border:1px solid var(--line);margin-bottom:8px}
+.friend-item.connected{border-color:var(--accent2);background:#0d2416}
+
+/* Perfil */
+.profile-form input,.profile-form textarea,.profile-form select{width:100%;background:#050d08;color:#f1fff5;border:1px solid #28613b;border-radius:10px;padding:12px;font:inherit;margin:6px 0 14px}
+.profile-form label{display:block;color:#b8d8c0;font-size:13px}
+.profile-form textarea{min-height:90px;resize:vertical}
+.profile-head{display:flex;align-items:center;gap:16px}
+.avatar{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#198b45,#65d987);display:grid;place-items:center;font-size:27px}
+.avatar.big{width:76px;height:76px;font-size:34px}
+footer{margin-top:35px;color:#7585a4;font-size:12px}
+
+/* Juegos */
+.arena-wrap{background:#06130b;border:1px solid #245a36;border-radius:18px;padding:14px;margin-top:16px}
+.arena-hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#bdf8c9;font-weight:700}
+#arenaCanvas{display:block;width:100%;max-width:850px;height:auto;aspect-ratio:16/9;margin:auto;background:#07190e;border:1px solid #28633c;border-radius:12px;touch-action:none}
+.arena-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.arena-help{font-size:13px;color:var(--muted);margin-top:10px}
+.arena-touch{display:none;gap:8px;justify-content:center;margin-top:10px}
+.arena-touch button{min-width:48px;min-height:44px}
+.platform-game canvas{display:block;width:100%;height:auto;max-width:760px;margin:10px auto;border:2px solid #273b57;border-radius:12px;background:#8bd5ff}
+.platform-hud{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-top:10px}
+.platform-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+
+button,.card,.game,.nav button{transition:background-color .14s ease,border-color .14s ease,filter .14s ease,transform .14s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+@media(max-width:900px){.chat-grid{grid-template-columns:1fr}}
+@media(max-width:800px){
+  .app{grid-template-columns:1fr}
+  .side{padding:14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;overflow:auto}
+  .nav button{white-space:nowrap;padding:9px 12px;gap:6px}
+  .side-note{display:none}
+  main{padding:20px 15px}
+  .grid{grid-template-columns:1fr 1fr}
+  .hero{padding:22px}
+  .hero .emoji{font-size:48px}
+}
+@media(max-width:700px){.arena-touch{display:flex}}
+@media(max-width:520px){
+  .grid,.tiles{grid-template-columns:1fr}
+  .top{align-items:flex-start;flex-direction:column}
+  .hero .emoji{display:none}
+  .chatform{flex-wrap:wrap}
+  .chatform input{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">🎮</div> ESCUELA</div>
+  <nav class="nav" aria-label="Navegación">
+    <button class="active" data-page="inicio"><span>🏠 Inicio</span></button>
+    <button data-page="juegos"><span>🎮 Juegos</span></button>
+    <button data-page="chat"><span>💬 Chat en vivo</span><span class="badge" id="chatBadge">0</span></button>
+    <button data-page="tareas"><span>📚 Tareas</span></button>
+    <button data-page="retos"><span>🏆 Retos</span></button>
+    <button data-page="perfil"><span>👤 Mi perfil</span></button>
+  </nav>
+  <div class="side-note">✨ Aprende, juega y comparte.<br><br>🟢 Chat online activo: conéctate con tus amigos usando su @usuario.</div>
+</aside>
+
+<main>
+  <div class="top">
+    <div>
+      <div class="eyebrow">Tu comunidad escolar</div>
+      <h1 id="pageTitle">¡Hola! Bienvenido a ESCUELA</h1>
+      <div class="muted">Un espacio para aprender, jugar y hablar online con amigos.</div>
+    </div>
+    <div class="pill" title="Estado de conexión online">
+      <span class="dot wait" id="netDot"></span>
+      <span id="netStatus">Conectando...</span>
+    </div>
+  </div>
+
+  <!-- INICIO -->
+  <section id="inicio" class="section active">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Tu mundo empieza aquí</div>
+        <h2 style="font-size:30px">¡Aprender también puede ser divertido!</h2>
+        <p>Explora minijuegos, organiza tus tareas, cumple retos y chatea en tiempo real con tus amigos por su nombre de usuario.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="showPage('juegos')">Explorar juegos →</button>
+          <button class="btn secondary" onclick="showPage('chat')">💬 Abrir chat online</button>
+        </div>
+      </div>
+      <div class="emoji">🚀</div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="ico">🎮</div><h3>Zona de juegos</h3><p>Minijuegos arcade y plataformas directos en tu navegador.</p></div>
+      <div class="card"><div class="ico">💬</div><h3>Chat con amigos</h3><p>Agrega a tus amigos por su @usuario y habla con ellos en vivo.</p></div>
+      <div class="card"><div class="ico">📚</div><h3>Mis tareas</h3><p>Agrega pendientes, márcalos al terminar y mantén tu orden.</p></div>
+    </div>
+    <div class="card"><h2>⭐ Tu espacio</h2><p class="muted">Tip: Entra a <b>Chat en vivo</b> para elegir tu <b>@usuario</b> fijo y agregar a tus amigos.</p></div>
+  </section>
+
+  <!-- JUEGOS -->
+  <section id="juegos" class="section">
+    <h2>🎮 Zona de juegos</h2>
+    <p class="muted">Minijuegos rápidos para probar desde esta página.</p>
+    <div class="tiles">
+      <div class="game platform-game">
+        <div style="font-size:34px">🍄</div><strong>Aventura del Reino</strong>
+        <p class="muted">Salta por las plataformas, recoge monedas y llega a la bandera.</p>
+        <div class="platform-hud"><span id="platStatus">Listo para jugar</span><span id="platCoins">Monedas: 0</span></div>
+        <canvas id="platformCanvas" width="760" height="300" aria-label="Juego de plataformas"></canvas>
+        <div class="platform-controls">
+          <button class="btn" id="platStart">▶ Jugar</button>
+          <button class="btn secondary" id="platLeft">←</button>
+          <button class="btn secondary" id="platJump">↑ Saltar</button>
+          <button class="btn secondary" id="platRight">→</button>
+          <button class="btn secondary" id="platReset">↻ Reiniciar</button>
+        </div>
+        <p class="arena-help">Controles: flechas o A/D para moverte y Espacio, W o ↑ para saltar.</p>
+      </div>
+      <div class="game">
+        <div style="font-size:34px">🎯</div><strong>Cuenta de clics</strong>
+        <p class="muted">Haz clic y acumula puntos en tu perfil.</p>
+        <div style="font-size:28px;font-weight:800;margin:8px 0" id="score">0 puntos</div>
+        <button class="btn" onclick="addPoint()">¡Sumar punto!</button>
+        <button class="btn secondary" onclick="resetScore()">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="game" style="margin-top:18px">
+      <div style="font-size:34px">🌌</div>
+      <strong>Último en la arena: Zona de energía</strong>
+      <p class="muted">Esquiva drones, recoge energía, usa pulsos de luz y mantente dentro del círculo seguro antes de que se encoja.</p>
+      <div class="arena-wrap">
+        <div class="arena-hud">
+          <span id="arenaStatus">Estado: listo</span>
+          <span id="arenaTime">Tiempo: 0 s</span>
+          <span id="arenaShield">Escudo: ♥ ♥ ♥</span>
+          <span id="arenaScore">Energía: 0</span>
+        </div>
+        <canvas id="arenaCanvas" width="850" height="478" aria-label="Arena arcade de energía"></canvas>
+        <div class="arena-controls">
+          <button class="btn" id="arenaStart">▶ Jugar</button>
+          <button class="btn secondary" id="arenaPulse">◎ Pulso de luz (Espacio)</button>
+          <button class="btn secondary" id="arenaReset">↻ Reiniciar</button>
+        </div>
+        <div class="arena-touch" aria-label="Controles táctiles">
+          <button class="btn secondary" data-arena-key="ArrowUp">↑</button>
+        </div>
+        <div class="arena-touch">
+          <button class="btn secondary" data-arena-key="ArrowLeft">←</button>
+          <button class="btn secondary" data-arena-key="ArrowDown">↓</button>
+          <button class="btn secondary" data-arena-key="ArrowRight">→</button>
+        </div>
+        <div class="arena-help">Controles: WASD o flechas para moverte. Espacio o el botón de pulso para aturdir drones. ¡No salgas del círculo verde!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT ONLINE POR USUARIO FIJO -->
+  <section id="chat" class="section">
+    <h2>💬 Chat online con amigos</h2>
+    <p class="muted">Elige tu nombre de usuario fijo, agrega a tus amigos y habla con ellos en tiempo real.</p>
+
+    <div class="chat-grid">
+      <div>
+        <div class="card" style="margin-bottom:15px">
+          <h3 style="margin-top:0">🆔 1. Tu usuario en la red</h3>
+          <div class="user-box">
+            <span id="myHandleDisplay">@estudiante</span>
+            <button class="btn small secondary" id="changeHandleBtn" type="button">Cambiar</button>
+          </div>
+          <form class="chatform" id="handleForm" style="display:none;margin-top:8px">
+            <input id="handleInput" maxlength="18" placeholder="Ej. alex23" autocomplete="off" required>
+            <button class="btn small" type="submit">Guardar</button>
+          </form>
+          <div class="notice">Pásale este <b>@usuario</b> a tus amigos. Siempre será el mismo en este navegador.</div>
+        </div>
+
+        <div class="card" style="margin-bottom:15px">
+          <h3 style="margin-top:0">➕ 2. Agregar amigo</h3>
+          <form class="chatform" id="addFriendForm">
+            <input id="friendUserInput" maxlength="18" placeholder="Usuario del amigo (ej. armando)" autocomplete="off" required>
+            <button class="btn" type="submit">Agregar</button>
+          </form>
+          <div class="notice">Tus amigos quedan guardados en tu lista.</div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">👥 Mis amigos (<span id="friendsCount">0</span>)</h3>
+          <div id="friendList"><p class="muted">Todavía no has agregado amigos.</p></div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0" id="chatRoomTitle">💬 Sala en vivo</h3>
+          <button class="btn secondary small" id="clearChatBtn" type="button">Limpiar chat</button>
+        </div>
+        <div class="chatbox" id="chatbox">
+          <div class="bubble sys">🤖 Agrega a un amigo por su @usuario y pulsa <b>Conectar</b> para hablar en tiempo real (ambos deben tener la página abierta).</div>
+        </div>
+        <form class="chatform" id="chatForm">
+          <input id="chatInput" maxlength="250" placeholder="Escribe un mensaje..." autocomplete="off" required disabled>
+          <button class="btn" id="sendBtn" type="submit" disabled>Enviar</button>
+        </form>
+        <div class="notice">🔒 Conexión directa entre amigos. No compartas contraseñas, dirección ni datos privados.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAREAS -->
+  <section id="tareas" class="section">
+    <h2>📚 Mis tareas</h2>
+    <p class="muted" id="taskCounter">Organiza tus pendientes. Se guardan en este navegador.</p>
+    <form class="taskform" id="taskForm">
+      <input id="taskInput" maxlength="100" placeholder="Ej. Terminar ejercicios de ciencias..." required>
+      <button class="btn">Agregar</button>
+    </form>
+    <div class="card" id="taskList"><p class="muted" id="emptyTasks">Todavía no hay tareas. ¡Agrega la primera!</p></div>
+  </section>
+
+  <!-- RETOS -->
+  <section id="retos" class="section">
+    <h2>🏆 Retos amistosos</h2>
+    <p class="muted">Completa retos diarios para sumar puntos extra a tu marcador.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">📖</div><h3>Reto lector</h3>
+        <p>Lee algo interesante hoy y comparte qué aprendiste.</p>
+        <button class="btn small" style="margin-top:12px" onclick="completeChallenge(this, 10)">+10 pts · ¡Completado!</button>
+      </div>
+      <div class="card">
+        <div class="ico">🧩</div><h3>Reto lógico</h3>
+        <p>Resuelve un acertijo o problema de lógica.</p>
+        <button class="btn small" style="margin-top:12px" onclick="completeChallenge(this, 15)">+15 pts · ¡Completado!</button>
+      </div>
+      <div class="card">
+        <div class="ico">🤝</div><h3>Reto colaborativo</h3>
+        <p>Ayuda a un compañero con una explicación amable.</p>
+        <button class="btn small" style="margin-top:12px" onclick="completeChallenge(this, 20)">+20 pts · ¡Completado!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFIL -->
+  <section id="perfil" class="section">
+    <h2>👤 Mi perfil</h2>
+    <div class="card">
+      <div class="profile-head">
+        <div class="avatar big" id="profileAvatar">😎</div>
+        <div>
+          <h3 id="profileName" style="margin:0">Estudiante</h3>
+          <p class="muted" id="profileSubtitle">Personaliza tu espacio</p>
+        </div>
+      </div>
+    </div>
+    <form class="card profile-form" id="profileForm" style="margin-top:16px">
+      <h3>✏️ Editar perfil</h3>
+      <label>Nombre completo<input id="editFullName" maxlength="70" required></label>
+      <label>Apodo visible en el chat<input id="editNickname" maxlength="25" placeholder="Ej. Alex"></label>
+      <label>Avatar (emoji)<input id="editAvatar" maxlength="4" placeholder="😎"></label>
+      <label>Sobre mí<textarea id="editBio" maxlength="180" placeholder="Escribe algo sobre tus intereses..."></textarea></label>
+      <label>Color de tema
+        <select id="editColor">
+          <option value="#19a653">Verde hacker</option>
+          <option value="#168aad">Azul ciber</option>
+          <option value="#8b5cf6">Violeta neón</option>
+          <option value="#d97706">Naranja solar</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Guardar mi perfil</button>
+      <p class="notice">Tus datos se guardan en este navegador. No uses información privada.</p>
+    </form>
+  </section>
+
+  <footer>ESCUELA · Proyecto escolar · Chat online con amigos</footer>
+</main>
+</div>
+
+<script>
+const titles={inicio:'¡Hola! Bienvenido a ESCUELA',juegos:'Zona de juegos',chat:'Chat online con amigos',tareas:'Mis tareas',retos:'Retos amistosos',perfil:'Mi perfil'};
+const STORE='escuelaProfilesV3';
+const PREFIX='escuela_app_v1_';
+let profiles=readProfiles(),currentKey='invitado',activePage='inicio';
+
+function defaultHandle(){
+  return 'user'+Math.floor(1000+Math.random()*9000);
+}
+
+let user=profiles[currentKey]||{
+  fullName:'',
+  nickname:'',
+  handle:defaultHandle(),
+  avatar:'😎',
+  bio:'',
+  color:'#19a653',
+  score:0,
+  friends:[],
+  tasks:[]
+};
+if(!user.handle){user.handle=defaultHandle();saveUser();}
+
+function readProfiles(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {};}}
+function saveUser(){if(!user||!currentKey)return false;profiles[currentKey]=user;try{localStorage.setItem(STORE,JSON.stringify(profiles));return true;}catch(e){return false;}}
+function keyFor(name){return name.trim().toLocaleLowerCase('es').replace(/\s+/g,' ')}
+function cleanHandle(raw){return raw.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');}
+
+function isTyping(){
+  const el=document.activeElement;
+  return el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA' || el.tagName==='SELECT');
+}
+
+function showPage(page){
+  activePage=page;
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  if(page==='inicio'){
+    const display=user.nickname||(user.fullName?user.fullName.split(' ')[0]:'estudiante');
+    document.getElementById('pageTitle').textContent='¡Hola, '+display+'!';
+  }else{
+    document.getElementById('pageTitle').textContent=titles[page]||titles.inicio;
+  }
+  if(page==='chat'){
+    unreadMessages=0;
+    const badge=document.getElementById('chatBadge');
+    badge.classList.remove('show');
+    badge.textContent='0';
+  }
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+function applyThemeColor(color){
+  const palettes={
+    '#19a653':['#19a653','#63f58b'],
+    '#168aad':['#168aad','#5ce1e6'],
+    '#8b5cf6':['#8b5cf6','#c4b5fd'],
+    '#d97706':['#d97706','#fcd34d']
+  };
+  const [c1,c2]=palettes[color]||palettes['#19a653'];
+  document.documentElement.style.setProperty('--accent',c1);
+  document.documentElement.style.setProperty('--accent2',c2);
+}
+
+function getChatAlias(){
+  const name=user.nickname||(user.fullName?user.fullName.split(' ')[0]:user.handle);
+  return (user.avatar||'😎')+' '+name+' (@'+user.handle+')';
+}
+
+function applyProfile(){
+  if(!user)return;
+  const display=user.nickname||(user.fullName?user.fullName.split(' ')[0]:'estudiante');
+  if(activePage==='inicio')document.getElementById('pageTitle').textContent='¡Hola, '+display+'!';
+  document.getElementById('profileName').textContent=user.fullName||'Estudiante';
+  document.getElementById('profileSubtitle').textContent=user.bio||'Personaliza tu espacio';
+  document.getElementById('profileAvatar').textContent=user.avatar||'😎';
+  document.getElementById('profileAvatar').style.background='linear-gradient(135deg,'+(user.color||'#198b45')+',#65d987)';
+  document.getElementById('editFullName').value=user.fullName||'';
+  document.getElementById('editNickname').value=user.nickname||'';
+  document.getElementById('editAvatar').value=user.avatar||'😎';
+  document.getElementById('editBio').value=user.bio||'';
+  document.getElementById('editColor').value=user.color||'#19a653';
+  document.getElementById('score').textContent=(user.score||0)+' puntos';
+  document.getElementById('myHandleDisplay').textContent='@'+user.handle;
+  applyThemeColor(user.color||'#19a653');
+  renderFriends();
+  renderTasks();
+}
+
+document.getElementById('profileForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  user.fullName=document.getElementById('editFullName').value.trim();
+  user.nickname=document.getElementById('editNickname').value.trim();
+  user.avatar=document.getElementById('editAvatar').value.trim()||'😎';
+  user.bio=document.getElementById('editBio').value.trim();
+  user.color=document.getElementById('editColor').value;
+  const newKey=keyFor(user.fullName||'invitado');
+  if(newKey!==currentKey){
+    profiles=readProfiles();
+    if(profiles[newKey]&&!confirm('Ya existe un perfil con ese nombre. ¿Quieres cargar ese perfil?'))return;
+    if(profiles[newKey]){user=profiles[newKey];}
+    else{delete profiles[currentKey];currentKey=newKey;}
+  }
+  saveUser();
+  applyProfile();
+  broadcastProfile();
+  alert('¡Perfil guardado!');
+});
+
+function addPoint(){if(!user)return;user.score=(user.score||0)+1;saveUser();document.getElementById('score').textContent=user.score+' puntos';}
+function resetScore(){if(!user)return;user.score=0;saveUser();document.getElementById('score').textContent='0 puntos';}
+function completeChallenge(btn,pts){
+  if(!user)return;
+  user.score=(user.score||0)+pts;
+  saveUser();
+  document.getElementById('score').textContent=user.score+' puntos';
+  btn.textContent='✓ ¡Sumado!';
+  btn.disabled=true;
+}
+
+/* ==================== TAREAS ==================== */
+function renderTasks(){
+  if(!user)return;
+  const list=document.getElementById('taskList');
+  list.replaceChildren();
+  const tasks=user.tasks||[];
+  const doneCount=tasks.filter(t=>t.done).length;
+  document.getElementById('taskCounter').textContent=tasks.length
+    ? `Completadas: ${doneCount} de ${tasks.length} tareas.`
+    : 'Organiza tus pendientes. Se guardan en este navegador.';
+  if(!tasks.length){
+    const p=document.createElement('p');p.className='muted';p.id='emptyTasks';
+    p.textContent='Todavía no hay tareas. ¡Agrega la primera!';
+    list.appendChild(p);return;
+  }
+  tasks.forEach((task,i)=>{
+    const row=document.createElement('div');row.className='taskrow'+(task.done?' done':'');
+    const check=document.createElement('input');check.type='checkbox';check.checked=!!task.done;
+    const span=document.createElement('span');span.textContent=task.text;span.style.cursor='pointer';
+    span.onclick=()=>check.click();
+    check.addEventListener('change',()=>{user.tasks[i].done=check.checked;saveUser();renderTasks();});
+    const del=document.createElement('button');del.className='del-btn';del.textContent='✕';del.title='Eliminar tarea';
+    del.onclick=()=>{user.tasks.splice(i,1);saveUser();renderTasks();};
+    row.append(check,span,del);list.appendChild(row);
+  });
+}
+document.getElementById('taskForm').addEventListener('submit',e=>{
+  e.preventDefault();if(!user)return;
+  const input=document.getElementById('taskInput'),value=input.value.trim();
+  if(!value)return;
+  user.tasks=user.tasks||[];
+  user.tasks.push({text:value,done:false});
+  saveUser();input.value='';renderTasks();
+});
+
+/* ==================== CHAT ONLINE POR @USUARIO FIJO ==================== */
+let peer=null;
+const activeConns=new Map(); // friendHandle -> { conn, alias }
+let unreadMessages=0;
+
+function setNetState(state,text){
+  const dot=document.getElementById('netDot');
+  dot.className='dot '+(state==='online'?'online':state==='wait'?'wait':'');
+  document.getElementById('netStatus').textContent=text;
+}
+
+function appendChatBubble(type,sender,text){
+  const box=document.getElementById('chatbox');
+  const b=document.createElement('div');
+  if(type==='sys'){
+    b.className='bubble sys';
+    b.textContent=text;
+  }else{
+    b.className='bubble'+(type==='me'?' me':'');
+    const meta=document.createElement('span');
+    meta.className='meta';
+    meta.textContent=sender;
+    const body=document.createElement('div');
+    body.textContent=text;
+    b.append(meta,body);
+  }
+  box.appendChild(b);
+  box.scrollTop=box.scrollHeight;
+
+  if(type==='them' && activePage!=='chat'){
+    unreadMessages++;
+    const badge=document.getElementById('chatBadge');
+    badge.textContent=unreadMessages;
+    badge.classList.add('show');
+  }
+}
+
+function updateChatControls(){
+  const count=activeConns.size;
+  const hasPeers=count>0;
+  document.getElementById('chatInput').disabled=!hasPeers;
+  document.getElementById('sendBtn').disabled=!hasPeers;
+  document.getElementById('chatRoomTitle').textContent=hasPeers
+    ? `💬 En línea con ${count} ${count===1?'amigo':'amigos'}`
+    : '💬 Sala en vivo (desconectado)';
+}
+
+function renderFriends(){
+  const list=document.getElementById('friendList');
+  list.replaceChildren();
+  const friends=user.friends||[];
+  document.getElementById('friendsCount').textContent=friends.length;
+
+  if(!friends.length){
+    const p=document.createElement('p');p.className='muted';
+    p.textContent='Todavía no has agregado amigos.';
+    list.appendChild(p);return;
+  }
+
+  friends.forEach(handle=>{
+    const isConnected=activeConns.has(handle);
+    const info=activeConns.get(handle);
+    const row=document.createElement('div');
+    row.className='friend-item'+(isConnected?' connected':'');
+
+    const left=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=(isConnected?'🟢 ':'⚪ ')+'@'+handle;
+    left.appendChild(title);
+    if(isConnected && info && info.alias){
+      const sub=document.createElement('div');
+      sub.style.fontSize='12px';sub.style.color='var(--muted)';
+      sub.textContent=info.alias;
+      left.appendChild(sub);
+    }
+
+    const actions=document.createElement('div');
+    actions.style.display='flex';actions.style.gap='6px';
+
+    const connBtn=document.createElement('button');
+    connBtn.className='btn small'+(isConnected?' secondary':'');
+    connBtn.textContent=isConnected?'Desconectar':'Conectar';
+    connBtn.onclick=()=>{
+      if(isConnected){
+        info.conn.close();
+      }else{
+        connectToFriend(handle);
+      }
+    };
+
+    const delBtn=document.createElement('button');
+    delBtn.className='btn small secondary';
+    delBtn.textContent='✕';
+    delBtn.title='Quitar amigo';
+    delBtn.onclick=()=>{
+      if(isConnected)info.conn.close();
+      user.friends=user.friends.filter(f=>f!==handle);
+      saveUser();renderFriends();
+    };
+
+    actions.append(connBtn,delBtn);
+    row.append(left,actions);
+    list.appendChild(row);
+  });
+}
+
+function extractHandle(peerId){
+  return peerId.startsWith(PREFIX)?peerId.slice(PREFIX.length):peerId;
+}
+
+function setupConnection(conn){
+  const friendHandle=extractHandle(conn.peer);
+
+  conn.on('open',()=>{
+    activeConns.set(friendHandle,{conn,alias:'@'+friendHandle});
+    // Si alguien te agrega y no lo tenías, lo añade a tu lista automáticamente
+    user.friends=user.friends||[];
+    if(!user.friends.includes(friendHandle)){
+      user.friends.push(friendHandle);
+      saveUser();
+    }
+    conn.send({type:'hello',alias:getChatAlias()});
+    updateChatControls();
+    renderFriends();
+  });
+
+  conn.on('data',data=>{
+    if(!data||typeof data!=='object')return;
+    if(data.type==='hello'){
+      const prev=activeConns.get(friendHandle);
+      const isFirst=!prev||prev.alias==='@'+friendHandle;
+      activeConns.set(friendHandle,{conn,alias:data.alias||'@'+friendHandle});
+      renderFriends();
+      if(isFirst)appendChatBubble('sys','',`🟢 ${data.alias||'@'+friendHandle} se conectó.`);
+    }else if(data.type==='msg' && typeof data.text==='string'){
+      const info=activeConns.get(friendHandle);
+      const sender=(info&&info.alias)||data.alias||'@'+friendHandle;
+      appendChatBubble('them',sender,data.text);
+    }
+  });
+
+  conn.on('close',()=>{
+    const info=activeConns.get(friendHandle);
+    if(info){
+      appendChatBubble('sys','',`🔴 ${info.alias} se desconectó.`);
+      activeConns.delete(friendHandle);
+      updateChatControls();
+      renderFriends();
+    }
+  });
+
+  conn.on('error',()=>{
+    activeConns.delete(friendHandle);
+    updateChatControls();
+    renderFriends();
+  });
+}
+
+function connectToFriend(handle){
+  if(!peer||peer.disconnected){
+    alert('Aún te estás conectando a la red. Espera un segundo.');
+    return;
+  }
+  if(handle===user.handle){
+    alert('No puedes conectarte contigo mismo.');
+    return;
+  }
+  if(activeConns.has(handle))return;
+  appendChatBubble('sys','',`⏳ Buscando a @${handle} en línea...`);
+  const conn=peer.connect(PREFIX+handle,{reliable:true});
+  setupConnection(conn);
+}
+
+function broadcastProfile(){
+  activeConns.forEach(({conn})=>{
+    if(conn.open)conn.send({type:'hello',alias:getChatAlias()});
+  });
+}
+
+function initPeer(){
+  if(typeof Peer==='undefined'){
+    setNetState('off','Sin conexión');
+    return;
+  }
+  if(peer)peer.destroy();
+  setNetState('wait','Conectando @'+user.handle+'...');
+  peer=new Peer(PREFIX+user.handle);
+
+  peer.on('open',()=>{
+    setNetState('online','En línea · @'+user.handle);
+  });
+
+  peer.on('connection',conn=>{
+    setupConnection(conn);
+  });
+
+  peer.on('error',err=>{
+    if(err.type==='unavailable-id'){
+      setNetState('off','Usuario en uso (cámbialo en Chat)');
+      appendChatBubble('sys','','⚠️ El usuario @'+user.handle+' ya está abierto en otra pestaña o dispositivo. Cámbialo por otro.');
+    }else if(err.type==='peer-unavailable'){
+      appendChatBubble('sys','','⚠️ Tu amigo no está conectado ahora mismo. Debe tener esta página abierta.');
+    }else{
+      setNetState('off','Error de conexión');
+    }
+  });
+}
+
+document.getElementById('changeHandleBtn').addEventListener('click',()=>{
+  const form=document.getElementById('handleForm');
+  const visible=form.style.display!=='none';
+  form.style.display=visible?'none':'flex';
+  if(!visible){
+    document.getElementById('handleInput').value=user.handle;
+    document.getElementById('handleInput').focus();
+  }
+});
+
+document.getElementById('handleForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const clean=cleanHandle(document.getElementById('handleInput').value);
+  if(clean.length<3){
+    alert('Usa al menos 3 letras o números (sin espacios).');
+    return;
+  }
+  user.handle=clean;
+  saveUser();
+  document.getElementById('handleForm').style.display='none';
+  applyProfile();
+  initPeer();
+});
+
+document.getElementById('addFriendForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=document.getElementById('friendUserInput');
+  const handle=cleanHandle(input.value);
+  if(handle.length<3){
+    alert('Escribe un usuario válido (mínimo 3 letras o números).');
+    return;
+  }
+  if(handle===user.handle){
+    alert('Ese es tu propio usuario.');
+    return;
+  }
+  user.friends=user.friends||[];
+  if(!user.friends.includes(handle)){
+    user.friends.push(handle);
+    saveUser();
+  }
+  input.value='';
+  renderFriends();
+  connectToFriend(handle);
+});
+
+document.getElementById('chatForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text||activeConns.size===0)return;
+  const myAlias=getChatAlias();
+  activeConns.forEach(({conn})=>{
+    if(conn.open)conn.send({type:'msg',alias:myAlias,text});
+  });
+  appendChatBubble('me','Tú',text);
+  input.value='';
+});
+
+document.getElementById('clearChatBtn').addEventListener('click',()=>{
+  const box=document.getElementById('chatbox');
+  box.replaceChildren();
+  appendChatBubble('sys','','🧹 Chat limpiado.');
+});
+
+applyProfile();
+initPeer();
+
+/* ==================== JUEGO 1: ZONA DE ENERGÍA ==================== */
+(()=>{
+  const canvas=document.getElementById('arenaCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const statusEl=document.getElementById('arenaStatus');
+  const timeEl=document.getElementById('arenaTime');
+  const shieldEl=document.getElementById('arenaShield');
+  const scoreEl=document.getElementById('arenaScore');
+  const startBtn=document.getElementById('arenaStart');
+  const pulseBtn=document.getElementById('arenaPulse');
+  const resetBtn=document.getElementById('arenaReset');
+  const W=canvas.width,H=canvas.height;
+  const keys={};
+  let player,drones,orbs,particles,score,shields,seconds,playing,lastTick,zone,pulseCooldown,outsideTimer,raf;
+
+  function reset(){
+    player={x:W/2,y:H/2,r:13,speed:3.3};
+    drones=[];orbs=[];particles=[];score=0;shields=3;seconds=0;zone=225;pulseCooldown=0;outsideTimer=0;
+    for(let i=0;i<4;i++)spawnDrone();
+    for(let i=0;i<7;i++)spawnOrb();
+    playing=false;lastTick=0;update.lastSpawn=0;
+    statusEl.textContent='Estado: listo';updateHud();draw();
+    startBtn.textContent='▶ Jugar';
+    if(raf)cancelAnimationFrame(raf);
+  }
+  function spawnDrone(){
+    const a=Math.random()*Math.PI*2;
+    const edge=Math.random()<.5?0:W;
+    drones.push({x:edge===0?12:W-12,y:Math.random()*H,r:12,speed:0.65+Math.random()*.35,stun:0,phase:a});
+  }
+  function spawnOrb(){orbs.push({x:25+Math.random()*(W-50),y:25+Math.random()*(H-50),r:7,phase:Math.random()*6});}
+  function updateHud(){
+    timeEl.textContent='Tiempo: '+seconds+' s';
+    shieldEl.textContent='Escudo: '+('♥ '.repeat(shields)||'0');
+    scoreEl.textContent='Energía: '+score;
+  }
+  function burst(x,y,color,count=10){
+    for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*2.5;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:24,color});}
+  }
+  function pulse(){
+    if(!playing||pulseCooldown>0)return;
+    pulseCooldown=42;
+    particles.push({x:player.x,y:player.y,ring:8,life:22,color:'#73ff9b'});
+    drones.forEach(d=>{const dx=d.x-player.x,dy=d.y-player.y,dist=Math.hypot(dx,dy);if(dist<125){d.stun=100;const k=(125-dist)/Math.max(dist,1);d.x+=dx*k*.35;d.y+=dy*k*.35;burst(d.x,d.y,'#7dffad',7);}});
+  }
+  function endGame(){
+    playing=false;
+    statusEl.textContent='¡Fin de partida! Energía: '+score;
+    startBtn.textContent='▶ Jugar otra vez';
+    draw();
+  }
+  function update(){
+    if(!playing)return;
+    seconds=Math.floor((performance.now()-lastTick)/1000);
+    if(keys.ArrowUp||keys.w||keys.W)player.y-=player.speed;
+    if(keys.ArrowDown||keys.s||keys.S)player.y+=player.speed;
+    if(keys.ArrowLeft||keys.a||keys.A)player.x-=player.speed;
+    if(keys.ArrowRight||keys.d||keys.D)player.x+=player.speed;
+    player.x=Math.max(player.r,Math.min(W-player.r,player.x));
+    player.y=Math.max(player.r,Math.min(H-player.r,player.y));
+    if(pulseCooldown>0)pulseCooldown--;
+    zone=Math.max(90,225-seconds*1.1);
+
+    const distCenter=Math.hypot(player.x-W/2,player.y-H/2);
+    if(distCenter>zone){
+      outsideTimer++;
+      statusEl.textContent='⚠️ ¡Vuelve a la zona segura!';
+      if(outsideTimer>=75){
+        outsideTimer=0;
+        shields--;
+        burst(player.x,player.y,'#ff6b6b',14);
+        if(shields<=0){shields=0;endGame();}
+      }
+    }else{
+      outsideTimer=0;
+      statusEl.textContent='Estado: en partida';
+    }
+
+    drones.forEach(d=>{
+      if(d.stun>0){d.stun--;return;}
+      const dx=player.x-d.x,dy=player.y-d.y,dist=Math.hypot(dx,dy)||1;
+      d.x+=dx/dist*d.speed;d.y+=dy/dist*d.speed;
+      if(dist<player.r+d.r+1){shields--;d.stun=100;burst(player.x,player.y,'#ffcf70',14);if(shields<=0){shields=0;endGame();}}
+    });
+    orbs=orbs.filter(o=>{
+      if(Math.hypot(o.x-player.x,o.y-player.y)<player.r+o.r+4){score+=10;burst(o.x,o.y,'#73ff9b',12);return false;}
+      return true;
+    });
+    while(orbs.length<7)spawnOrb();
+    if(seconds>0&&seconds%12===0&&drones.length<10&&seconds!==update.lastSpawn){spawnDrone();update.lastSpawn=seconds;}
+    particles=particles.filter(p=>p.life>0);
+    particles.forEach(p=>{p.life--;if(p.ring)p.ring+=5;else{p.x+=p.vx;p.y+=p.vy;}});
+    updateHud();draw();
+    if(playing)raf=requestAnimationFrame(update);
+  }
+  update.lastSpawn=0;
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#07190e';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(80,210,120,.10)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    const outOfZone=Math.hypot(player.x-W/2,player.y-H/2)>zone;
+    ctx.save();ctx.strokeStyle=outOfZone?'#ff6b6b':'#4de879';ctx.setLineDash([9,8]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2,H/2,zone,0,Math.PI*2);ctx.stroke();ctx.restore();
+    orbs.forEach(o=>{ctx.fillStyle='#65ff91';ctx.shadowColor='#65ff91';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(o.x,o.y,o.r+Math.sin(performance.now()/220+o.phase)*2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;});
+    drones.forEach(d=>{ctx.fillStyle=d.stun>0?'#7e9b88':'#d4e7da';ctx.strokeStyle='#46d875';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#0b2514';ctx.fillRect(d.x-5,d.y-2,10,4);});
+    particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/24);ctx.strokeStyle=p.color;ctx.fillStyle=p.color;if(p.ring){ctx.beginPath();ctx.arc(p.x,p.y,p.ring,0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}});
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#d9ffe2';ctx.shadowColor='#45ff80';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#083216';ctx.beginPath();ctx.arc(player.x+4,player.y-3,3,0,Math.PI*2);ctx.fill();
+    if(!playing){ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#eaffef';ctx.textAlign='center';ctx.font='bold 26px system-ui';ctx.fillText(shields===0?'RONDA TERMINADA':'ZONA DE ENERGÍA',W/2,H/2-8);ctx.font='15px system-ui';ctx.fillText(shields===0?'Pulsa “Jugar otra vez” para volver':'Pulsa “Jugar” para comenzar',W/2,H/2+23);}
+  }
+  function start(){if(playing)return;if(shields<=0)reset();playing=true;lastTick=performance.now();statusEl.textContent='Estado: en partida';startBtn.textContent='▶ En partida';raf=requestAnimationFrame(update);}
+
+  document.addEventListener('keydown',e=>{
+    if(activePage!=='juegos'||isTyping()||!playing)return;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+    keys[e.key]=true;
+    if(e.code==='Space')pulse();
+  });
+  document.addEventListener('keyup',e=>{keys[e.key]=false;});
+  startBtn.addEventListener('click',start);
+  pulseBtn.addEventListener('click',pulse);
+  resetBtn.addEventListener('click',reset);
+  document.querySelectorAll('[data-arena-key]').forEach(btn=>{
+    const key=btn.dataset.arenaKey;
+    btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>keys[key]=false));
+  });
+  reset();
+})();
+
+/* ==================== JUEGO 2: AVENTURA DEL REINO ==================== */
+(()=>{
+ const c=document.getElementById('platformCanvas'); if(!c)return;
+ const ctx=c.getContext('2d'), status=document.getElementById('platStatus'), coinsLabel=document.getElementById('platCoins');
+ const W=c.width,H=c.height, worldW=1900;
+ const platforms=[{x:0,y:260,w:430,h:40},{x:500,y:225,w:170,h:22},{x:740,y:185,w:150,h:22},{x:950,y:240,w:220,h:22},{x:1240,y:195,w:170,h:22},{x:1480,y:245,w:420,h:55}];
+ const coinSpots=[ [170,220],[555,185],[790,145],[1030,200],[1300,155],[1580,205],[1710,205] ];
+ let player,coins,cam,running,won,keys={},last=0,raf=0;
+
+ function reset(){player={x:35,y:210,vx:0,vy:0,w:25,h:34,on:false};coins=coinSpots.map(([x,y])=>({x,y,taken:false}));cam=0;running=false;won=false;status.textContent='Listo para jugar';coinsLabel.textContent='Monedas: 0';draw();}
+ function start(){if(won)reset();running=true;status.textContent='¡A jugar!';last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+ function draw(){
+  ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#79d2ff');g.addColorStop(1,'#d6f5ff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.85)';[[90,55],[330,85],[600,45],[720,90]].forEach(([x,y])=>{let xx=x-cam*.25;ctx.beginPath();ctx.arc(xx,y,20,0,Math.PI*2);ctx.arc(xx+22,y-8,25,0,Math.PI*2);ctx.arc(xx+48,y,18,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='#75c96b';ctx.beginPath();ctx.moveTo(0,260);for(let x=0;x<=W;x+=80)ctx.lineTo(x,225+Math.sin((x+cam)*.012)*15);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  ctx.save();ctx.translate(-cam,0);
+  platforms.forEach(p=>{ctx.fillStyle='#9b633b';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#42b84e';ctx.fillRect(p.x,p.y,p.w,8);ctx.fillStyle='#75452d';for(let x=p.x+12;x<p.x+p.w-5;x+=34)ctx.fillRect(x,p.y+15,15,7);});
+  coins.forEach(o=>{if(!o.taken){ctx.fillStyle='#ffd83d';ctx.beginPath();ctx.arc(o.x,o.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f39b20';ctx.lineWidth=3;ctx.stroke();}});
+  ctx.fillStyle='#fff';ctx.fillRect(1830,145,5,100);ctx.fillStyle='#ff5570';ctx.beginPath();ctx.moveTo(1835,147);ctx.lineTo(1880,160);ctx.lineTo(1835,176);ctx.fill();
+  ctx.fillStyle='#3159c9';ctx.fillRect(player.x,player.y+10,player.w,player.h-10);ctx.fillStyle='#ffd1a1';ctx.fillRect(player.x+4,player.y,17,15);ctx.fillStyle='#402b28';ctx.fillRect(player.x+5,player.y-3,16,6);ctx.fillStyle='#fff';ctx.fillRect(player.x+15,player.y+5,4,4);
+  ctx.restore();
+  if(!running&&!won){ctx.fillStyle='rgba(20,35,60,.75)';ctx.fillRect(210,115,340,55);ctx.fillStyle='white';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('Pulsa JUGAR para comenzar',380,149);}
+  if(won){ctx.fillStyle='rgba(20,35,60,.78)';ctx.fillRect(170,105,420,80);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 25px sans-serif';ctx.fillText('¡Nivel completado! ⭐',380,140);ctx.font='16px sans-serif';ctx.fillText('Pulsa Reiniciar para jugar otra vez',380,165);}
+ }
+ function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67||1,2);last=t;
+  const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;
+  player.vx=left?-3.2:right?3.2:0;player.x=Math.max(0,Math.min(worldW-player.w,player.x+player.vx*dt));player.vy=Math.min(9,player.vy+.48*dt);player.y+=player.vy*dt;player.on=false;
+  platforms.forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+18&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true;}});
+  if(player.y>H+40){player.x=35;player.y=210;player.vy=0;}
+  coins.forEach(o=>{if(!o.taken&&Math.hypot(player.x+player.w/2-o.x,player.y+player.h/2-o.y)<23)o.taken=true;});
+  let count=coins.filter(o=>o.taken).length;coinsLabel.textContent='Monedas: '+count;
+  if(player.x>1810){running=false;won=true;status.textContent='¡Ganaste!';}
+  cam=Math.max(0,Math.min(worldW-W,player.x-W*.36));draw();if(running)raf=requestAnimationFrame(loop);
+ }
+ function jump(){if(!running)start();if(player.on||player.y>H-60){player.vy=-9.5;player.on=false;}}
+ document.getElementById('platStart').onclick=start;document.getElementById('platReset').onclick=()=>{cancelAnimationFrame(raf);reset();};
+ document.getElementById('platLeft').onpointerdown=()=>keys.ArrowLeft=true;document.getElementById('platLeft').onpointerup=()=>keys.ArrowLeft=false;document.getElementById('platLeft').onpointerleave=()=>keys.ArrowLeft=false;
+ document.getElementById('platRight').onpointerdown=()=>keys.ArrowRight=true;document.getElementById('platRight').onpointerup=()=>keys.ArrowRight=false;document.getElementById('platRight').onpointerleave=()=>keys.ArrowRight=false;
+ document.getElementById('platJump').onclick=jump;
+
+ window.addEventListener('keydown',e=>{
+  if(activePage!=='juegos'||isTyping()||!running)return;
+  if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();
+  keys[e.key]=true;
+  if([' ','ArrowUp','w','W'].includes(e.key)&&!e.repeat)jump();
+ });
+ window.addEventListener('keyup',e=>keys[e.key]=false);
+ reset();
+})();
+</script>
+</body>
+</html>
